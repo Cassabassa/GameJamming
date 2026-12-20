@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dbdmsh85nrcu8" path="res://assets/images/player/Run (32x32).png" id="4_fjrip"]
 [ext_resource type="AudioStream" uid="uid://ckyphcby4n033" path="res://assets/sounds/jump.wav" id="6_tuyoq"]
 [ext_resource type="AudioStream" uid="uid://f6jcg0h71pbj" path="res://assets/sounds/death.wav" id="7_fjrip"]
-[ext_resource type="Script" uid="uid://dv1psqj7hda3v" path="res://scripts/player_attack.gd" id="8_smehm"]
+[ext_resource type="Script" uid="uid://cmh2xi14gtgmx" path="res://scripts/player_attack.gd" id="8_smehm"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
 atlas = ExtResource("1_dqkch")
@@ -250,6 +250,7 @@ radius = 27.0
 height = 78.0
 
 [node name="Player" type="CharacterBody2D" unique_id=273382385]
+collision_mask = 6
 script = ExtResource("1_qlg0r")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1991973161]
@@ -269,13 +270,17 @@ stream = ExtResource("6_tuyoq")
 [node name="Dyingsound" type="AudioStreamPlayer2D" parent="." unique_id=1818723676]
 stream = ExtResource("7_fjrip")
 
-[node name="PlayerAttack" type="StaticBody2D" parent="." unique_id=662619813]
-top_level = true
-collision_layer = 0
-collision_mask = 0
+[node name="PlayerAttack" type="Area2D" parent="." unique_id=565427965]
+collision_mask = 2
 script = ExtResource("8_smehm")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="PlayerAttack" unique_id=684585483]
 position = Vector2(42.999996, 8.999996)
 scale = Vector2(2.1198542, 1.6093624)
 polygon = PackedVector2Array(-25.440086, -34.019684, -7.4682693, -19.339958, -5.729061, 5.126252, -24.280615, 24.699219, -31.830383, 6.135906, -31.237446, -21.437061)
+
+[node name="AttackTimer" type="Timer" parent="." unique_id=685914738]
+wait_time = 0.2
+one_shot = true
+
+[connection signal="timeout" from="AttackTimer" to="." method="_on_attack_timer_timeout"]
