@@ -10,7 +10,10 @@ const JUMP_VELOCITY = -400.0
 const attack_distance = 60.0
 const attack_power = 500.0
 const friction = 50.0
+const wall_friction = 60.0
+const wall_jump = Vector2(400.0,-300.0)
 var attackCooldown = 0
+var walkCooldown = 0
 var hasAttacked = false
 var alive = true
 
@@ -29,16 +32,11 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 		animated_sprite_2d.animation = "Jump"
 
-	# Handle jump.
-	if Input.is_action_just_pressed("jump") and (is_on_floor() or is_on_wall()):
-		velocity.y = JUMP_VELOCITY
-		jumpsound.play()
-
 	# Get the input direction and handle the movement/deceleration.
-	# As good practice, you should replace UI actions with custom gameplay actions.
+	walkCooldown = max(0,walkCooldown-delta)
 	var left = Input.is_action_pressed("left")
 	var right = Input.is_action_pressed("right")
-	if !player_attack.attacking:
+	if walkCooldown==0:
 		if is_on_floor():
 			if left && right:
 				velocity.x = 0
@@ -59,6 +57,19 @@ func _physics_process(delta: float) -> void:
 			elif right && !left:
 				velocity.x = max(speed,velocity.x)
 	
+	# Handle jump.
+	if Input.is_action_just_pressed("jump"):
+		if is_on_floor():
+			velocity.y = JUMP_VELOCITY
+			jumpsound.play()
+		elif is_on_wall() && (left or right):
+			walkCooldown = max(walkCooldown,0.4)
+			jumpsound.play()
+			if right:
+				velocity = Vector2(-wall_jump.x,wall_jump.y)
+			elif left:
+				velocity = wall_jump
+	
 	#Handle the player attack
 	var attackDir = get_local_mouse_position().normalized()
 	var newAttackPosition = position+attackDir*attack_distance
@@ -75,6 +86,7 @@ func _physics_process(delta: float) -> void:
 		player_attack.attacking = true
 		attack_timer.start()
 		attackCooldown = 0.5
+		walkCooldown = max(walkCooldown,0.3)
 		
 		if hasAttacked:
 			velocity.y = 0
