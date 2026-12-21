@@ -10,12 +10,14 @@ const JUMP_VELOCITY = -400.0
 const attack_distance = 60.0
 const attack_power = 500.0
 const friction = 50.0
+const air_friction = 10.0
 const wall_friction = 60.0
 const wall_jump = Vector2(400.0,-300.0)
 var attackCooldown = 0
 var walkCooldown = 0
 var hasAttacked = false
 var alive = true
+var wall_sliding = false
 
 
 func _physics_process(delta: float) -> void:
@@ -53,16 +55,22 @@ func _physics_process(delta: float) -> void:
 						velocity.x = min(0,velocity.x+friction)
 		else:
 			if left && !right:
-				velocity.x = min(-speed,velocity.x)
+				velocity.x = max(-speed,velocity.x-friction)
 			elif right && !left:
-				velocity.x = max(speed,velocity.x)
+				velocity.x = min(speed,velocity.x+friction)
+			else:
+				if velocity.x>0:
+					velocity.x = max(0,velocity.x-air_friction)
+				else:
+					velocity.x = min(0,velocity.x+air_friction)
 	
 	# Handle jump.
 	if Input.is_action_just_pressed("jump"):
 		if is_on_floor():
 			velocity.y = JUMP_VELOCITY
 			jumpsound.play()
-		elif is_on_wall() && (left or right):
+		# wall jump
+		elif is_on_wall() && (left or right or walkCooldown!=0):
 			walkCooldown = max(walkCooldown,0.4)
 			jumpsound.play()
 			if right:
