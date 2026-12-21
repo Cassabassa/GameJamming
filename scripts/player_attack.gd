@@ -14,7 +14,7 @@ func _process(delta: float) -> void:
 		return
 	
 	for body in found_bodies:
-		if body.name == "snail":
+		if body.is_in_group("enemy"):
 			body.die()
 
 func _on_area_entered(body: Node2D) -> void:
