@@ -4,6 +4,7 @@ extends CharacterBody2D
 @onready var dyingsound: AudioStreamPlayer2D = $Dyingsound
 @onready var player_attack: Area2D = $PlayerAttack
 @onready var attack_timer: Timer = $AttackTimer
+@onready var wall_jump_timer: Timer = $WallJumpTimer
 
 const speed = 300.0
 const JUMP_VELOCITY = -400.0
@@ -11,28 +12,36 @@ const attack_distance = 60.0
 const attack_power = 500.0
 const friction = 50.0
 const air_friction = 10.0
-const wall_friction = 60.0
+const wall_friction = 2.0
 const wall_jump = Vector2(400.0,-300.0)
+
 var attackCooldown = 0
 var walkCooldown = 0
 var hasAttacked = false
 var alive = true
-var wall_sliding = false
-
+var is_wall_sliding = false
+var is_in_walljump = false
 
 func _physics_process(delta: float) -> void:
 	if !alive:
 		return
 	# Handle animation
-	if velocity.x != 0:
-		animated_sprite_2d.animation = "Run"
+	if is_on_floor():
+		if velocity.x != 0:
+			animated_sprite_2d.animation = "Run"
+		else:
+			animated_sprite_2d.animation = "Idle"
 	else:
-		animated_sprite_2d.animation = "Idle"
-			
-	# Add the gravity.
-	if not is_on_floor():
-		velocity += get_gravity() * delta
-		animated_sprite_2d.animation = "Jump"
+		# Add the gravity.
+		if is_wall_sliding && is_on_wall():
+			if velocity.y > 0:
+				velocity += get_gravity() * delta / wall_friction
+			else:
+				velocity += get_gravity() * delta * wall_friction
+		else:
+			velocity += get_gravity() * delta
+			animated_sprite_2d.animation = "Jump"
+		
 
 	# Get the input direction and handle the movement/deceleration.
 	walkCooldown = max(0,walkCooldown-delta)
@@ -54,6 +63,7 @@ func _physics_process(delta: float) -> void:
 					else:
 						velocity.x = min(0,velocity.x+friction)
 		else:
+			#In air
 			if left && !right:
 				velocity.x = max(-speed,velocity.x-friction)
 			elif right && !left:
@@ -63,6 +73,13 @@ func _physics_process(delta: float) -> void:
 					velocity.x = max(0,velocity.x-air_friction)
 				else:
 					velocity.x = min(0,velocity.x+air_friction)
+			
+	# Handle wall slide
+	if is_on_wall():
+		var normal = get_wall_normal()
+		if (normal.x > 0 && left) or (normal.x < 0 && right) or is_in_walljump:
+			animated_sprite_2d.animation = "Wall_slide"
+			is_wall_sliding = true 
 	
 	# Handle jump.
 	if Input.is_action_just_pressed("jump"):
@@ -70,12 +87,14 @@ func _physics_process(delta: float) -> void:
 			velocity.y = JUMP_VELOCITY
 			jumpsound.play()
 		# wall jump
-		elif is_on_wall() && (left or right or walkCooldown!=0):
-			walkCooldown = max(walkCooldown,0.4)
+		elif is_on_wall() && is_wall_sliding:
+			walkCooldown = max(walkCooldown,0.3)
 			jumpsound.play()
-			if right:
+			is_in_walljump = true
+			wall_jump_timer.start()
+			if get_wall_normal().x < 0:
 				velocity = Vector2(-wall_jump.x,wall_jump.y)
-			elif left:
+			else:
 				velocity = wall_jump
 	
 	#Handle the player attack
@@ -110,8 +129,6 @@ func _physics_process(delta: float) -> void:
 	elif right && !left:
 		animated_sprite_2d.flip_h = false
 
-	
-
 	move_and_slide()
 
 func die() -> void:
@@ -122,3 +139,8 @@ func die() -> void:
 
 func _on_attack_timer_timeout() -> void:
 	player_attack.attacking = false
+
+
+
+func _on_wall_jump_timer_timeout() -> void:
+	is_in_walljump = false

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://buipm77pskwkh" path="res://assets/images/player/Jump (32x32).png" id="3_tuyoq"]
 [ext_resource type="Texture2D" uid="uid://dbdmsh85nrcu8" path="res://assets/images/player/Run (32x32).png" id="4_fjrip"]
 [ext_resource type="AudioStream" uid="uid://ckyphcby4n033" path="res://assets/sounds/jump.wav" id="6_tuyoq"]
+[ext_resource type="Texture2D" uid="uid://dawum7v53ng7t" path="res://assets/images/player/Wall Jump (32x32).png" id="6_ur7pv"]
 [ext_resource type="AudioStream" uid="uid://f6jcg0h71pbj" path="res://assets/sounds/death.wav" id="7_fjrip"]
 [ext_resource type="Script" uid="uid://cmh2xi14gtgmx" path="res://scripts/player_attack.gd" id="8_smehm"]
 
@@ -129,6 +130,26 @@ region = Rect2(320, 0, 32, 32)
 atlas = ExtResource("4_fjrip")
 region = Rect2(352, 0, 32, 32)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_t4otl"]
+atlas = ExtResource("6_ur7pv")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j2b1d"]
+atlas = ExtResource("6_ur7pv")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cs1tg"]
+atlas = ExtResource("6_ur7pv")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2dvfe"]
+atlas = ExtResource("6_ur7pv")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_giy8y"]
+atlas = ExtResource("6_ur7pv")
+region = Rect2(128, 0, 32, 32)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_eq0ng"]
 animations = [{
 "frames": [{
@@ -243,6 +264,26 @@ animations = [{
 "loop": 1,
 "name": &"Run",
 "speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t4otl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j2b1d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cs1tg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2dvfe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_giy8y")
+}],
+"loop": 1,
+"name": &"Wall_slide",
+"speed": 5.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_dqkch"]
@@ -258,7 +299,7 @@ texture_filter = 1
 position = Vector2(-1, -9)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_eq0ng")
-animation = &"Idle"
+animation = &"Wall_slide"
 autoplay = "Idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=44492802]
@@ -283,4 +324,8 @@ polygon = PackedVector2Array(-25.440086, -34.019684, -7.4682693, -19.339958, -5.
 wait_time = 0.2
 one_shot = true
 
+[node name="WallJumpTimer" type="Timer" parent="." unique_id=2079523664]
+wait_time = 0.3
+
 [connection signal="timeout" from="AttackTimer" to="." method="_on_attack_timer_timeout"]
+[connection signal="timeout" from="WallJumpTimer" to="." method="_on_wall_jump_timer_timeout"]
